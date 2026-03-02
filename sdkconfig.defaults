@@ -1,0 +1,34 @@
+# Common settings for all ESP32 targets
+
+# Compiler optimization for size (reduces flash usage)
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# Log level: INFO (shows test announcements; ESP boot log is brief)
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_LOG_DEFAULT_LEVEL=3
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
+CONFIG_BOOTLOADER_LOG_LEVEL=2
+
+# Disable task watchdog (CPU stress tests would trigger it)
+CONFIG_ESP_TASK_WDT_EN=n
+
+# FreeRTOS tick rate
+CONFIG_FREERTOS_HZ=1000
+
+# Enable power management framework (needed for light sleep / DFS)
+CONFIG_PM_ENABLE=y
+
+# WiFi (reduced buffers to save RAM)
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=6
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=12
+
+# mbedTLS hardware acceleration (for crypto benchmarks)
+CONFIG_MBEDTLS_HARDWARE_AES=y
+CONFIG_MBEDTLS_HARDWARE_SHA=y
+
+# Console: UART on a custom TX pin (connect external USB-UART adapter).
+# Per-chip TX GPIO is set in sdkconfig.defaults.<target>.
+# To disable console entirely: change to CONFIG_ESP_CONSOLE_NONE=y
+CONFIG_ESP_CONSOLE_UART_CUSTOM=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+CONFIG_ESP_CONSOLE_UART_RX_GPIO=-1

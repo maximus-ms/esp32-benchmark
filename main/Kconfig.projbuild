@@ -1,0 +1,232 @@
+menu "Benchmark Configuration"
+
+    menu "Hardware Pins"
+        config BENCH_BUTTON_GPIO
+            int "Button GPIO (active low, internal pull-up)"
+            default 9 if IDF_TARGET_ESP32C3 || IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32H2
+            default 0
+            help
+                GPIO connected to the push button for switching benchmarks.
+                Must support RTC wakeup for deep-sleep tests.
+
+        config BENCH_LED_GPIO
+            int "LED GPIO"
+            default 8 if IDF_TARGET_ESP32C3 || IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32H2
+            default 48 if IDF_TARGET_ESP32S3
+            default 2
+
+        config BENCH_LED_INVERTED
+            bool "LED active low (inverted)"
+            default y if IDF_TARGET_ESP32C3
+            default n
+
+        config BENCH_UART_TX_GPIO
+            int "UART TX benchmark GPIO"
+            default 5 if IDF_TARGET_ESP32C3
+            default 7 if IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32H2
+            default 17 if IDF_TARGET_ESP32S2 || IDF_TARGET_ESP32S3
+            default 4
+            help
+                Must differ from console UART TX GPIO to avoid conflict.
+
+        config BENCH_UART_PORT_NUM
+            int "UART port number for TX benchmark"
+            default 1
+            range 0 2
+
+        config BENCH_ADC_CHANNEL
+            int "ADC channel number"
+            default 0
+            range 0 9
+
+        config BENCH_ADC_UNIT
+            int "ADC unit (1 or 2)"
+            default 1
+            range 1 2
+
+        config BENCH_SPI_MOSI_GPIO
+            int "SPI MOSI GPIO"
+            default 7 if IDF_TARGET_ESP32C3
+            default 22 if IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32H2
+            default 35 if IDF_TARGET_ESP32S2 || IDF_TARGET_ESP32S3
+            default 23
+
+        config BENCH_SPI_CLK_GPIO
+            int "SPI CLK GPIO"
+            default 6 if IDF_TARGET_ESP32C3
+            default 21 if IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32H2
+            default 36 if IDF_TARGET_ESP32S2 || IDF_TARGET_ESP32S3
+            default 18
+
+        config BENCH_SPI_CS_GPIO
+            int "SPI CS GPIO"
+            default 10 if IDF_TARGET_ESP32C3
+            default 20 if IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32H2
+            default 34 if IDF_TARGET_ESP32S2 || IDF_TARGET_ESP32S3
+            default 5
+
+        config BENCH_PWM_GPIO
+            int "PWM (LEDC) output GPIO"
+            default 3 if IDF_TARGET_ESP32C3 || IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32H2
+            default 37 if IDF_TARGET_ESP32S2 || IDF_TARGET_ESP32S3
+            default 15
+
+        config BENCH_PWM_FREQ_HZ
+            int "PWM frequency (Hz)"
+            default 5000
+
+        config BENCH_PWM_DUTY_PERCENT
+            int "PWM duty cycle (%)"
+            default 50
+            range 0 100
+
+        config BENCH_GPIO_TOGGLE_PIN
+            int "GPIO toggle benchmark pin"
+            default 4 if IDF_TARGET_ESP32C3 || IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32H2
+            default 38 if IDF_TARGET_ESP32S2 || IDF_TARGET_ESP32S3
+            default 12
+    endmenu
+
+    menu "WiFi Configuration"
+        depends on SOC_WIFI_SUPPORTED
+        config BENCH_WIFI_SSID
+            string "WiFi SSID"
+            default "benchmark_ap"
+
+        config BENCH_WIFI_PASSWORD
+            string "WiFi Password"
+            default "benchmark123"
+    endmenu
+
+    menu "Bluetooth Configuration"
+        depends on SOC_BT_SUPPORTED
+        config BENCH_BT_DEVICE_NAME
+            string "BLE device name (for advertising)"
+            default "ESP32_BENCH"
+    endmenu
+
+    menu "Enabled Tests"
+        config BENCH_TEST_IDLE
+            bool "Idle (baseline)"
+            default y
+
+        config BENCH_TEST_WIFI_CONNECT
+            bool "WiFi connect"
+            default y
+            depends on SOC_WIFI_SUPPORTED
+
+        config BENCH_TEST_WIFI_SCAN
+            bool "WiFi continuous scan"
+            default y
+            depends on SOC_WIFI_SUPPORTED
+
+        config BENCH_TEST_WIFI_MODEM_MIN
+            bool "WiFi + modem sleep MIN"
+            default y
+            depends on SOC_WIFI_SUPPORTED
+
+        config BENCH_TEST_WIFI_MODEM_MAX
+            bool "WiFi + modem sleep MAX"
+            default y
+            depends on SOC_WIFI_SUPPORTED
+
+        config BENCH_TEST_BT_SCAN
+            bool "BLE continuous scan"
+            default y
+            depends on BT_ENABLED
+
+        config BENCH_TEST_BT_ADVERTISE
+            bool "BLE advertising"
+            default y
+            depends on BT_ENABLED
+
+        config BENCH_TEST_CPU0_MAX
+            bool "CPU core 0 100% load (max freq)"
+            default y
+
+        config BENCH_TEST_CPU0_80
+            bool "CPU core 0 100% load (80 MHz)"
+            default y
+
+        config BENCH_TEST_CPU_BOTH
+            bool "CPU both cores 100% load"
+            default y
+            depends on SOC_CPU_CORES_NUM > 1
+
+        config BENCH_TEST_MEM_RAM
+            bool "RAM stress (malloc/memset/memcpy)"
+            default y
+
+        config BENCH_TEST_MEM_FLASH
+            bool "Flash continuous read"
+            default y
+
+        config BENCH_TEST_MEM_PSRAM
+            bool "PSRAM stress"
+            default y
+            depends on SOC_SPIRAM_SUPPORTED
+
+        config BENCH_TEST_UART_TX
+            bool "UART TX continuous"
+            default y
+
+        config BENCH_TEST_ADC
+            bool "ADC continuous read"
+            default y
+
+        config BENCH_TEST_SPI
+            bool "SPI master continuous TX"
+            default y
+
+        config BENCH_TEST_PWM
+            bool "PWM (LEDC) output"
+            default y
+
+        config BENCH_TEST_GPIO_TOGGLE
+            bool "GPIO toggle max speed"
+            default y
+
+        config BENCH_TEST_CRYPTO_AES
+            bool "AES-256-CBC (HW accel)"
+            default y
+
+        config BENCH_TEST_CRYPTO_SHA
+            bool "SHA-256 (HW accel)"
+            default y
+
+        config BENCH_TEST_DEEP_SLEEP
+            bool "Deep sleep"
+            default n if IDF_TARGET_ESP32C3
+            default y
+            help
+                ESP32-C3: deep sleep wakeup works only on GPIO 0-5.
+                If the button is on GPIO 9 (default), disable this test.
+
+        config BENCH_TEST_LIGHT_SLEEP
+            bool "Light sleep"
+            default y
+
+        config BENCH_TEST_LED
+            bool "LED on"
+            default y
+
+        config BENCH_TEST_FULL_LOAD
+            bool "Full load (combo)"
+            default y
+    endmenu
+
+    menu "Indicator Timing"
+        config BENCH_BLINK_ON_MS
+            int "LED blink ON duration (ms)"
+            default 150
+
+        config BENCH_BLINK_OFF_MS
+            int "LED blink OFF duration (ms)"
+            default 250
+
+        config BENCH_BLINK_PAUSE_MS
+            int "Pause after blink sequence (ms)"
+            default 800
+    endmenu
+
+endmenu
